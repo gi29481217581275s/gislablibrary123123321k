@@ -1,9 +1,9 @@
 # Веб-платформа бронирования книг и рабочих мест в библиотеке
 
 **ФИО:** Петров Егор Васильевич  
-**Группа:** ТРИС-2-23 
+**Группа:** ТРИС-2-23
 **Стек:** Vue 3 + ASP.NET Core + PostgreSQL  
-**Статус темы:** утверждено  
+**Статус темы:** утверждено
 
 ## О теме
 
@@ -13,12 +13,15 @@
 
 ## Документация
 
-- [Требования](docs/lab-01-requirements.md)
-- [Архитектура](docs/architecture.md)
-- [Модель данных](docs/data-model.md)
-- [API-контракт](docs/api-contract.md)
-- [Матрица требований](docs/requirements-matrix.md)
+* [Требования](docs/lab-01-requirements.md)
+* [Архитектура](docs/architecture.md)
+* [Модель данных](docs/data-model.md)
+* [API-контракт](docs/api-contract.md)
+* [Матрица требований](docs/requirements-matrix.md)
 
+## Запуск клиента (Vue)
 
-
+cd frontend
+npm install
+npm run dev
 
