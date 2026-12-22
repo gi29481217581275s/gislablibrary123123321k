@@ -1,8 +1,12 @@
+using backend.Filters;
 using backend.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ApiExceptionFilter>();
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -24,7 +28,7 @@ app.MapGet("/info", () => Results.Ok(new
 {
     application = "LibraryBookingApi",
     environment = app.Environment.EnvironmentName,
-    version = "ЛР7"
+    version = "ЛР8"
 }));
 
 app.Run();

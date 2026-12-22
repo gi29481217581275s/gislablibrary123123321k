@@ -35,4 +35,8 @@ dotnet restore
 dotnet run
 ```
 
+- REST броней: `/api/bookings` (POST, GET, GET/{id}, PATCH /assignee, PATCH /status)
+- DELETE не используется; отмена — `PATCH /status` со значением `Cancelled`.
+- Данные пока в памяти, после перезапуска пропадают.
+- Коллекция запросов: `docs/api-collection/bookings.postman_collection.json`.
 

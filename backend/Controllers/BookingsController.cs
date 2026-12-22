@@ -1,17 +1,18 @@
+using backend.Dtos;
 using backend.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace backend.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/bookings")]
 public class BookingsController : ControllerBase
 {
-    private readonly IBookingService _bookingService;
+    private readonly IBookingService _service;
 
-    public BookingsController(IBookingService bookingService)
+    public BookingsController(IBookingService service)
     {
-        _bookingService = bookingService;
+        _service = service;
     }
 
     [HttpGet("status")]
@@ -19,8 +20,68 @@ public class BookingsController : ControllerBase
     {
         return Ok(new
         {
-            service = _bookingService.Status,
-            note = "CRUD броней появится в ЛР8"
+            service = _service.Status,
+            note = "REST броней реализован в ЛР8"
         });
+    }
+
+    [HttpGet]
+    public ActionResult<IEnumerable<BookingResponse>> GetAll()
+    {
+        var list = _service.GetAll().Select(BookingResponse.FromModel);
+        return Ok(list);
+    }
+
+    [HttpGet("{id:int}")]
+    public ActionResult<BookingResponse> GetById(int id)
+    {
+        var booking = _service.GetById(id);
+        if (booking is null)
+            return NotFound(new { error = "Not found" });
+
+        return Ok(BookingResponse.FromModel(booking));
+    }
+
+    [HttpPost]
+    public ActionResult<BookingResponse> Create([FromBody] CreateBookingRequest request)
+    {
+        var result = _service.Create(request);
+        if (!result.IsSuccess)
+            return MapError(result);
+
+        var response = BookingResponse.FromModel(result.Value!);
+        return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+    }
+
+    [HttpPatch("{id:int}/assignee")]
+    public ActionResult<BookingResponse> Assign(int id, [FromBody] AssignBookingRequest request)
+    {
+        var result = _service.Assign(id, request.AssigneeUserId);
+        if (!result.IsSuccess)
+            return MapError(result);
+
+        return Ok(BookingResponse.FromModel(result.Value!));
+    }
+
+    [HttpPatch("{id:int}/status")]
+    public ActionResult<BookingResponse> ChangeStatus(int id, [FromBody] ChangeStatusRequest request)
+    {
+        var result = _service.ChangeStatus(id, request.Status);
+        if (!result.IsSuccess)
+            return MapError(result);
+
+        return Ok(BookingResponse.FromModel(result.Value!));
+    }
+
+    private ActionResult MapError<T>(ServiceResult<T> result)
+    {
+        var body = new { error = result.ErrorMessage ?? "Error" };
+        return result.Error switch
+        {
+            ServiceError.BadRequest => BadRequest(body),
+            ServiceError.NotFound => NotFound(body),
+            ServiceError.Conflict => Conflict(body),
+            _ => BadRequest(body)
+        };
     }
 }
