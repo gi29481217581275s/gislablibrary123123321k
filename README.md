@@ -21,7 +21,18 @@
 
 ## Запуск клиента (Vue)
 
+```bash
 cd frontend
 npm install
 npm run dev
+```
+
+## Запуск backend (ASP.NET Core Web API)
+
+```bash
+cd backend
+dotnet restore
+dotnet run
+```
+
 
