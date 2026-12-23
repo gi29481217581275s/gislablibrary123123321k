@@ -40,3 +40,16 @@ dotnet run
 - Данные пока в памяти, после перезапуска пропадают.
 - Коллекция запросов: `docs/api-collection/bookings.postman_collection.json`.
 
+## База данных (PostgreSQL)
+
+Учебная база: `course_library`. Команды из корня репозитория:
+
+```bash
+createdb -U postgres course_library
+psql -U postgres -d course_library -f db/schema.sql
+psql -U postgres -d course_library -f db/seed.sql
+psql -U postgres -d course_library -f db/queries.sql
+```
+
+Пароль вводится интерактивно и в Git не хранится.
+
