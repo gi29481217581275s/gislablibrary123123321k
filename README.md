@@ -53,3 +53,23 @@ psql -U postgres -d course_library -f db/queries.sql
 
 Пароль вводится интерактивно и в Git не хранится.
 
+### База данных и миграции (EF Core)
+
+Строка подключения хранится локально в user-secrets:
+
+```bash
+cd backend
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=course_library;Username=postgres;Password=ВАШ_ПАРОЛЬ"
+```
+
+Применить миграции:
+
+```bash
+cd backend
+dotnet ef database update
+dotnet run
+```
+
+Данные хранятся в PostgreSQL и сохраняются после перезапуска API.
+Схема создаётся миграциями EF Core.

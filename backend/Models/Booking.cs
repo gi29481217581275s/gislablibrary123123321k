@@ -8,6 +8,7 @@ public class Booking
     public string Description { get; set; } = string.Empty;
     public int ResourceId { get; set; }
     public string Status { get; set; } = "New";
-    public int CreatedByUserId { get; set; } = 1;
+    public DateTime CreatedAt { get; set; }
+    public int CreatedByUserId { get; set; }
     public int? AssigneeUserId { get; set; }
 }

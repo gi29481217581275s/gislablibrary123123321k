@@ -1,13 +1,13 @@
+using backend.Data;
 using backend.Dtos;
 using backend.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Services;
 
 public class BookingService : IBookingService
 {
-    private readonly object _lock = new();
-    private readonly List<Booking> _items = new();
-    private int _nextId = 1;
+    private readonly AppDbContext _db;
     private readonly ILogger<BookingService> _logger;
 
     private static readonly HashSet<string> AllowedStatuses = new()
@@ -15,27 +15,22 @@ public class BookingService : IBookingService
         "New", "InProgress", "Closed", "Cancelled"
     };
 
-    public BookingService(ILogger<BookingService> logger)
+    public BookingService(AppDbContext db, ILogger<BookingService> logger)
     {
+        _db = db;
         _logger = logger;
     }
 
-    public string Status => "In-memory REST (ЛР8)";
+    public string Status => "PostgreSQL via EF Core (ЛР10)";
 
     public IReadOnlyList<Booking> GetAll()
     {
-        lock (_lock)
-        {
-            return _items.ToList();
-        }
+        return _db.Bookings.AsNoTracking().OrderBy(b => b.Id).ToList();
     }
 
     public Booking? GetById(int id)
     {
-        lock (_lock)
-        {
-            return _items.FirstOrDefault(b => b.Id == id);
-        }
+        return _db.Bookings.AsNoTracking().FirstOrDefault(b => b.Id == id);
     }
 
     public ServiceResult<Booking> Create(CreateBookingRequest request)
@@ -55,27 +50,27 @@ public class BookingService : IBookingService
 
         try
         {
-            // Для проверки безопасного 500:
-            // if (resourceId == 9999) throw new InvalidOperationException("Training failure");
+            var tempNumber = "TMP-" + Guid.NewGuid().ToString("N")[..16];
 
-            lock (_lock)
+            var booking = new Booking
             {
-                var id = _nextId++;
-                var booking = new Booking
-                {
-                    Id = id,
-                    Number = $"BR-{id:D4}",
-                    Title = title,
-                    Description = description,
-                    ResourceId = resourceId,
-                    Status = "New",
-                    CreatedByUserId = 1,
-                    AssigneeUserId = null
-                };
+                Number = tempNumber,
+                Title = title,
+                Description = description,
+                ResourceId = resourceId,
+                Status = "New",
+                CreatedAt = DateTime.UtcNow,
+                CreatedByUserId = 1,
+                AssigneeUserId = null
+            };
 
-                _items.Add(booking);
-                return ServiceResult<Booking>.Ok(booking);
-            }
+            _db.Bookings.Add(booking);
+            _db.SaveChanges();
+
+            booking.Number = $"BR-{booking.Id:D4}";
+            _db.SaveChanges();
+
+            return ServiceResult<Booking>.Ok(booking);
         }
         catch (Exception ex)
         {
@@ -92,15 +87,14 @@ public class BookingService : IBookingService
         if (assigneeUserId <= 0)
             return ServiceResult<Booking>.Fail(ServiceError.BadRequest, "assigneeUserId должен быть > 0");
 
-        lock (_lock)
-        {
-            var booking = _items.FirstOrDefault(b => b.Id == id);
-            if (booking is null)
-                return ServiceResult<Booking>.Fail(ServiceError.NotFound, "Not found");
+        var booking = _db.Bookings.FirstOrDefault(b => b.Id == id);
+        if (booking is null)
+            return ServiceResult<Booking>.Fail(ServiceError.NotFound, "Not found");
 
-            booking.AssigneeUserId = assigneeUserId;
-            return ServiceResult<Booking>.Ok(booking);
-        }
+        booking.AssigneeUserId = assigneeUserId;
+        _db.SaveChanges();
+
+        return ServiceResult<Booking>.Ok(booking);
     }
 
     public ServiceResult<Booking> ChangeStatus(int id, string? status)
@@ -108,17 +102,16 @@ public class BookingService : IBookingService
         if (string.IsNullOrWhiteSpace(status) || !AllowedStatuses.Contains(status))
             return ServiceResult<Booking>.Fail(ServiceError.BadRequest, "Недопустимый статус");
 
-        lock (_lock)
-        {
-            var booking = _items.FirstOrDefault(b => b.Id == id);
-            if (booking is null)
-                return ServiceResult<Booking>.Fail(ServiceError.NotFound, "Not found");
+        var booking = _db.Bookings.FirstOrDefault(b => b.Id == id);
+        if (booking is null)
+            return ServiceResult<Booking>.Fail(ServiceError.NotFound, "Not found");
 
-            if (status == "InProgress" && booking.AssigneeUserId is null)
-                return ServiceResult<Booking>.Fail(ServiceError.Conflict, "Invalid status transition: assignee required");
+        if (status == "InProgress" && booking.AssigneeUserId is null)
+            return ServiceResult<Booking>.Fail(ServiceError.Conflict, "Invalid status transition: assignee required");
 
-            booking.Status = status;
-            return ServiceResult<Booking>.Ok(booking);
-        }
+        booking.Status = status;
+        _db.SaveChanges();
+
+        return ServiceResult<Booking>.Ok(booking);
     }
 }

@@ -1,5 +1,7 @@
+using backend.Data;
 using backend.Filters;
 using backend.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +12,11 @@ builder.Services.AddControllers(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<IBookingService, BookingService>();
+var connectionString = builder.Configuration.GetConnectionString("Default");
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 var app = builder.Build();
 
@@ -28,7 +34,7 @@ app.MapGet("/info", () => Results.Ok(new
 {
     application = "LibraryBookingApi",
     environment = app.Environment.EnvironmentName,
-    version = "ЛР8"
+    version = "ЛР10"
 }));
 
 app.Run();
