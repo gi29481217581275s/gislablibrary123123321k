@@ -18,6 +18,11 @@
 * [Модель данных](docs/data-model.md)
 * [API-контракт](docs/api-contract.md)
 * [Матрица требований](docs/requirements-matrix.md)
+* [Матрица ролей](docs/role-matrix.md)
+* [Чек-лист приёмки](docs/acceptance-check.md)
+* [Известные ограничения](docs/known-defects.md)
+* [Предзащита и дефекты](docs/predefense-check.md)
+* [Пояснительная записка](docs/kursovaya-zapiska.md)
 
 ## Запуск клиента (Vue)
 
