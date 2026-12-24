@@ -14,6 +14,7 @@ defineProps({
         <th>Номер</th>
         <th>Тема</th>
         <th>Ресурс</th>
+        <th>Описание</th>
         <th>Статус</th>
       </tr>
     </thead>
@@ -22,6 +23,7 @@ defineProps({
         <td>{{ item.number }}</td>
         <td>{{ item.title }}</td>
         <td>{{ item.resourceId }}</td>
+        <td>{{ item.description }}</td>
         <td>{{ item.status }}</td>
       </tr>
     </tbody>

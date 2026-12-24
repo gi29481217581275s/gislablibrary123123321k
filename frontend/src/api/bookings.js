@@ -1,4 +1,5 @@
 import { mockGetBookings, mockCreateBooking } from './mockBookings.js'
+import { getToken } from './auth.js'
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
 const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
@@ -10,11 +11,17 @@ function makeHttpError(status, message) {
   return err
 }
 
-function makeNetworkError() {
+function makeNetworkError(cause) {
   const err = new Error('Нет связи с сервером')
   err.kind = 'network'
   err.status = 0
+  err.cause = cause
   return err
+}
+
+function authHeaders() {
+  const token = getToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
 async function request(path, options = {}) {
@@ -22,9 +29,16 @@ async function request(path, options = {}) {
   let response
 
   try {
-    response = await fetch(url, options)
-  } catch {
-    throw makeNetworkError()
+    response = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        ...authHeaders()
+      }
+    })
+  } catch (err) {
+    console.error('FETCH FAILED:', url, err)
+    throw makeNetworkError(err)
   }
 
   if (!response.ok) {
@@ -32,6 +46,7 @@ async function request(path, options = {}) {
     try {
       data = await response.json()
     } catch {
+      // ignore
     }
     throw makeHttpError(response.status, data?.error || `HTTP ${response.status}`)
   }

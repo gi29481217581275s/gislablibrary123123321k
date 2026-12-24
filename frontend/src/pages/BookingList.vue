@@ -4,7 +4,7 @@ import { items, setItems } from '../bookingsStore.js'
 import { getBookings } from '../api/bookings.js'
 import BookingTable from '../components/BookingTable.vue'
 
-const screen = ref('loading')
+const screen = ref('loading') // 'loading' | 'empty' | 'data' | 'error'
 const errorMessage = ref('')
 
 async function loadBookings() {
@@ -23,6 +23,10 @@ async function loadBookings() {
   } catch (err) {
     if (err.kind === 'network') {
       errorMessage.value = 'Нет связи с сервером'
+    } else if (err.status === 401) {
+      errorMessage.value = 'Требуется вход'
+    } else if (err.status === 403) {
+      errorMessage.value = 'Нет доступа'
     } else {
       errorMessage.value = 'Не удалось загрузить список броней'
     }

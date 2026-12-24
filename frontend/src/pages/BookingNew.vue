@@ -71,6 +71,10 @@ async function onCreate() {
   } catch (err) {
     if (err.kind === 'network') {
       submitError.value = 'Нет связи с сервером'
+    } else if (err.status === 401) {
+      submitError.value = 'Требуется вход'
+    } else if (err.status === 403) {
+      submitError.value = 'Нет доступа'
     } else if (err.status === 400) {
       submitError.value = 'Проверьте поля'
     } else if (err.status === 500) {

@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<User>(e =>
         {
             e.ToTable("users");
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(500);
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.Login).HasColumnName("login").HasMaxLength(50).IsRequired();

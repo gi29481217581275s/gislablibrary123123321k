@@ -73,3 +73,23 @@ dotnet run
 
 Данные хранятся в PostgreSQL и сохраняются после перезапуска API.
 Схема создаётся миграциями EF Core.
+
+## Аутентификация и роли (JWT)
+
+Выбран JWT Bearer. Секрет задаётся локально через user-secrets:
+
+```bash
+cd backend
+dotnet user-secrets set "Jwt:Key" "ваш-длинный-секрет-не-в-git"
+dotnet user-secrets set "Jwt:Issuer" "LibraryBookingApi"
+dotnet user-secrets set "Jwt:Audience" "LibraryBookingClient"
+```
+
+Вход: POST /api/auth/login с { "login": "...", "password": "..." } → токен.
+Токен передаётся в заголовке Authorization: Bearer <token>.
+
+Учебные учётки (пароли в БД хранятся hash):
+reader1 / Passw0rd! — Reader
+librarian1 / Passw0rd! — Librarian
+librarian2 / Passw0rd! — Librarian
+manager1 / Passw0rd! — Manager

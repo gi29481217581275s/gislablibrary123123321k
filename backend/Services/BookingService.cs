@@ -21,7 +21,7 @@ public class BookingService : IBookingService
         _logger = logger;
     }
 
-    public string Status => "PostgreSQL via EF Core (ЛР10)";
+    public string Status => "PostgreSQL + JWT auth (ЛР11)";
 
     public IReadOnlyList<Booking> GetAll()
     {
@@ -33,7 +33,7 @@ public class BookingService : IBookingService
         return _db.Bookings.AsNoTracking().FirstOrDefault(b => b.Id == id);
     }
 
-    public ServiceResult<Booking> Create(CreateBookingRequest request)
+    public ServiceResult<Booking> Create(CreateBookingRequest request, int createdByUserId)
     {
         var title = (request.Title ?? string.Empty).Trim();
         var description = (request.Description ?? string.Empty).Trim();
@@ -48,6 +48,9 @@ public class BookingService : IBookingService
         if (description.Length < 10 || description.Length > 500)
             return ServiceResult<Booking>.Fail(ServiceError.BadRequest, "Проверьте поля: description 10–500 символов");
 
+        if (!_db.Resources.Any(r => r.Id == resourceId))
+            return ServiceResult<Booking>.Fail(ServiceError.BadRequest, "Ресурс с таким resourceId не найден");
+
         try
         {
             var tempNumber = "TMP-" + Guid.NewGuid().ToString("N")[..16];
@@ -60,7 +63,7 @@ public class BookingService : IBookingService
                 ResourceId = resourceId,
                 Status = "New",
                 CreatedAt = DateTime.UtcNow,
-                CreatedByUserId = 1,
+                CreatedByUserId = createdByUserId,
                 AssigneeUserId = null
             };
 
@@ -97,7 +100,7 @@ public class BookingService : IBookingService
         return ServiceResult<Booking>.Ok(booking);
     }
 
-    public ServiceResult<Booking> ChangeStatus(int id, string? status)
+    public ServiceResult<Booking> ChangeStatus(int id, string? status, int userId, string role)
     {
         if (string.IsNullOrWhiteSpace(status) || !AllowedStatuses.Contains(status))
             return ServiceResult<Booking>.Fail(ServiceError.BadRequest, "Недопустимый статус");
@@ -106,8 +109,26 @@ public class BookingService : IBookingService
         if (booking is null)
             return ServiceResult<Booking>.Fail(ServiceError.NotFound, "Not found");
 
-        if (status == "InProgress" && booking.AssigneeUserId is null)
-            return ServiceResult<Booking>.Fail(ServiceError.Conflict, "Invalid status transition: assignee required");
+        if (role == "Librarian")
+        {
+            if (booking.AssigneeUserId != userId)
+                return ServiceResult<Booking>.Fail(ServiceError.Forbidden, "Можно менять статус только назначенной вам брони");
+
+            if (status == "InProgress" && booking.AssigneeUserId is null)
+                return ServiceResult<Booking>.Fail(ServiceError.Conflict, "Invalid status transition: assignee required");
+        }
+        else if (role == "Reader")
+        {
+            if (booking.CreatedByUserId != userId)
+                return ServiceResult<Booking>.Fail(ServiceError.Forbidden, "Чужая бронь");
+
+            if (!(booking.Status == "New" && status == "Cancelled"))
+                return ServiceResult<Booking>.Fail(ServiceError.Conflict, "Читатель может только отменить свою новую бронь");
+        }
+        else
+        {
+            return ServiceResult<Booking>.Fail(ServiceError.Forbidden, "Недостаточно прав");
+        }
 
         booking.Status = status;
         _db.SaveChanges();

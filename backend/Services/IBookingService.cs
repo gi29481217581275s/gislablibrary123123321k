@@ -8,7 +8,8 @@ public enum ServiceError
     None,
     BadRequest,
     NotFound,
-    Conflict
+    Conflict,
+    Forbidden
 }
 
 public class ServiceResult<T>
@@ -30,7 +31,7 @@ public interface IBookingService
     IReadOnlyList<Booking> GetAll();
     Booking? GetById(int id);
 
-    ServiceResult<Booking> Create(CreateBookingRequest request);
+    ServiceResult<Booking> Create(CreateBookingRequest request, int createdByUserId);
     ServiceResult<Booking> Assign(int id, int assigneeUserId);
-    ServiceResult<Booking> ChangeStatus(int id, string? status);
+    ServiceResult<Booking> ChangeStatus(int id, string? status, int userId, string role);
 }
