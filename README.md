@@ -93,3 +93,9 @@ reader1 / Passw0rd! — Reader
 librarian1 / Passw0rd! — Librarian
 librarian2 / Passw0rd! — Librarian
 manager1 / Passw0rd! — Manager
+
+Проверочный сценарий
+Войти reader1 → /new → создать бронь → запомнить id/number.
+Войти librarian1 → назначить исполнителя (например, id=4).
+Войти librarian2 → «В работу» (InProgress).
+Сверить id в UI, Network и SQL; перезапустить API — запись на месте.

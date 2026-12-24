@@ -60,7 +60,6 @@ export async function getBookings() {
     if (!res.ok) throw makeHttpError(res.status, res.data?.error)
     return res.data
   }
-
   return request('/api/bookings')
 }
 
@@ -70,10 +69,25 @@ export async function createBooking(body) {
     if (!res.ok) throw makeHttpError(res.status, res.data?.error)
     return res.data
   }
-
   return request('/api/bookings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
+  })
+}
+
+export async function assignBooking(id, assigneeUserId) {
+  return request(`/api/bookings/${id}/assignee`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ assigneeUserId })
+  })
+}
+
+export async function changeBookingStatus(id, status) {
+  return request(`/api/bookings/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
   })
 }

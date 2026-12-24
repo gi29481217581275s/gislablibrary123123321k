@@ -1,15 +1,29 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { items, setItems } from '../bookingsStore.js'
-import { getBookings } from '../api/bookings.js'
+import { getBookings, assignBooking, changeBookingStatus } from '../api/bookings.js'
+import { getAuthUser } from '../api/auth.js'
 import BookingTable from '../components/BookingTable.vue'
 
 const screen = ref('loading') // 'loading' | 'empty' | 'data' | 'error'
 const errorMessage = ref('')
+const actionMessage = ref('')
+const currentUser = ref(getAuthUser())
+
+function describeError(err) {
+  if (err.kind === 'network') return 'Нет связи с сервером'
+  if (err.status === 401) return 'Требуется вход'
+  if (err.status === 403) return 'Нет доступа'
+  if (err.status === 409) return 'Действие противоречит состоянию брони'
+  if (err.status === 400) return 'Проверьте параметры действия'
+  return 'Ошибка выполнения действия'
+}
 
 async function loadBookings() {
   screen.value = 'loading'
   errorMessage.value = ''
+  actionMessage.value = ''
+  currentUser.value = getAuthUser()
 
   try {
     const list = await getBookings()
@@ -21,16 +35,28 @@ async function loadBookings() {
       screen.value = 'data'
     }
   } catch (err) {
-    if (err.kind === 'network') {
-      errorMessage.value = 'Нет связи с сервером'
-    } else if (err.status === 401) {
-      errorMessage.value = 'Требуется вход'
-    } else if (err.status === 403) {
-      errorMessage.value = 'Нет доступа'
-    } else {
-      errorMessage.value = 'Не удалось загрузить список броней'
-    }
+    errorMessage.value = describeError(err)
     screen.value = 'error'
+  }
+}
+
+async function onAssign(bookingId, assigneeUserId) {
+  actionMessage.value = ''
+  try {
+    await assignBooking(bookingId, assigneeUserId)
+    await loadBookings()
+  } catch (err) {
+    actionMessage.value = describeError(err)
+  }
+}
+
+async function onChangeStatus(bookingId, status) {
+  actionMessage.value = ''
+  try {
+    await changeBookingStatus(bookingId, status)
+    await loadBookings()
+  } catch (err) {
+    actionMessage.value = describeError(err)
   }
 }
 
@@ -41,12 +67,19 @@ onMounted(loadBookings)
   <section class="screen">
     <h2>Мои брони</h2>
 
+    <p v-if="actionMessage" class="state error" role="alert">{{ actionMessage }}</p>
+
     <p v-if="screen === 'loading'" class="state">Загрузка…</p>
 
     <p v-else-if="screen === 'empty'" class="state">Записей пока нет</p>
 
     <div v-else-if="screen === 'data'">
-      <BookingTable :items="items" />
+      <BookingTable
+        :items="items"
+        :current-user="currentUser"
+        @assign="onAssign"
+        @change-status="onChangeStatus"
+      />
     </div>
 
     <div v-else-if="screen === 'error'" class="state error" role="alert">
