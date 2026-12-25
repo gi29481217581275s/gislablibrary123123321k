@@ -5,11 +5,12 @@
 
 ## 2. Что сделали
 - Созданы файлы `db/schema.sql`, `db/seed.sql`, `db/queries.sql`.
-- Таблицы: `users`, `resources` (справочник), `bookings` (главный объект).
-- В `bookings`: PK, FK на `resources` и `users`, `CHECK` на 4 статуса (`New`, `InProgress`, `Closed`, `Cancelled`), `CHECK` на длины `title`/`description`.
-- Индексы: `bookings_status_idx`, `bookings_resource_id_idx`, `bookings_assignee_user_id_idx`.
-- `seed.sql`: 4 пользователя (читатель, библиотекарь, заведующий), 4 ресурса, 4 брони со всеми статусами.
-- `queries.sql`: фильтр+сортировка, JOIN с ресурсами, JOIN с пользователями, GROUP BY по статусам.
+- Таблицы: `roles`, `booking_statuses` (справочники), `users`, `resources` (справочник), `bookings` (главный объект).
+- Роль пользователя и статус брони вынесены в справочники `roles(code, name)` и `booking_statuses(code, name)`; в `users.role` и `bookings.status` — внешние ключи `REFERENCES roles(code)` и `REFERENCES booking_statuses(code)`.
+- В `bookings`: PK, FK на `resources` и `users`, `CHECK` на длины `title`/`description` (5–80 и 10–500), индексы `bookings_status_idx`, `bookings_resource_id_idx`, `bookings_assignee_user_id_idx`.
+- В `users` добавлено поле `password_hash` (согласовано с EF-миграцией ЛР11).
+- `seed.sql`: 3 роли, 4 статуса, 4 пользователя (с учебным hash), 4 ресурса, 4 брони со всеми статусами.
+- `queries.sql`: фильтр+сортировка, JOIN с ресурсами и справочником статусов, JOIN с пользователями/ролями, GROUP BY по статусам.
 - Повторный запуск `schema.sql` безопасен (DROP ... CASCADE).
 
 ## 3. Доказательство успеха
@@ -20,10 +21,10 @@
 | JOIN с пользователями | запрос 3 | ок, created_by и assignee |
 | GROUP BY | запрос 4 | ок, 4 группы по 1 |
 
-## 4. Доказательство ограничения CHECK
+## 4. Доказательство ограничения FK
 | Что сделали неверно | Ожидание | Факт |
 |---|---|---|
-| INSERT со status = 'Done' | отказ CHECK constraint | ок: ERROR: violates check constraint "bookings_status_check" |
+| INSERT со status = 'Done' | отказ FK на `booking_statuses` | ок: violates foreign key constraint "bookings_status_fkey" |
 
 ## 5. Запуск
 ```bash

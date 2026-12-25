@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224062306_AddUserPasswordHash";
+    public override string LastMigrationId => "20261225115148_AddRoleAndStatusLookups";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -98,9 +98,47 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("bookings_description_check", "char_length(description) BETWEEN 10 AND 500");
 
-                        t.HasCheckConstraint("bookings_status_check", "\"status\" IN ('New', 'InProgress', 'Closed', 'Cancelled')");
-
                         t.HasCheckConstraint("bookings_title_check", "char_length(title) BETWEEN 5 AND 80");
+                    });
+            });
+
+        modelBuilder.Entity("backend.Models.BookingStatus", b =>
+            {
+                b.Property<string>("Code")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("code");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.HasKey("Code");
+
+                b.ToTable("booking_statuses");
+
+                b.HasData(
+                    new
+                    {
+                        Code = "New",
+                        Name = "Новая"
+                    },
+                    new
+                    {
+                        Code = "InProgress",
+                        Name = "В работе"
+                    },
+                    new
+                    {
+                        Code = "Closed",
+                        Name = "Закрыта"
+                    },
+                    new
+                    {
+                        Code = "Cancelled",
+                        Name = "Отменена"
                     });
             });
 
@@ -125,6 +163,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("resources");
+            });
+
+        modelBuilder.Entity("backend.Models.Role", b =>
+            {
+                b.Property<string>("Code")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)")
+                    .HasColumnName("code");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.HasKey("Code");
+
+                b.ToTable("roles");
+
+                b.HasData(
+                    new
+                    {
+                        Code = "Reader",
+                        Name = "Читатель"
+                    },
+                    new
+                    {
+                        Code = "Librarian",
+                        Name = "Библиотекарь"
+                    },
+                    new
+                    {
+                        Code = "Manager",
+                        Name = "Заведующий"
+                    });
             });
 
         modelBuilder.Entity("backend.Models.User", b =>
@@ -164,10 +237,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Login")
                     .IsUnique();
 
-                b.ToTable("users", t =>
-                    {
-                        t.HasCheckConstraint("users_role_check", "\"role\" IN ('Reader', 'Librarian', 'Manager')");
-                    });
+                b.HasIndex("Role");
+
+                b.ToTable("users");
             });
 
         modelBuilder.Entity("backend.Models.Booking", b =>
@@ -186,6 +258,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("backend.Models.Resource", null)
                     .WithMany()
                     .HasForeignKey("ResourceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("backend.Models.BookingStatus", null)
+                    .WithMany()
+                    .HasForeignKey("Status")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("backend.Models.User", b =>
+            {
+                b.HasOne("backend.Models.Role", null)
+                    .WithMany()
+                    .HasForeignKey("Role")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

@@ -27,7 +27,7 @@ Vue 3 + Vite (:5173) → ASP.NET Core (:5000) → PostgreSQL (:5432)
 ```
 Это архитектура web-ИС семестра: браузер не ходит в БД напрямую, все проверки полей, прав и статусов выполняются на сервере.
 
-ER-модель: `users`, `resources` (справочник), `bookings` (главный объект). В `bookings` хранится `resource_id` (FK), а не текст названия ресурса (3НФ). Статусы: `New`, `InProgress`, `Closed`, `Cancelled` (`CHECK`). Назначение (`assignee_user_id`) отделено от статуса.
+ER-модель: `roles`, `booking_statuses` (справочники), `users`, `resources` (справочник), `bookings` (главный объект). В `bookings` хранится `resource_id` (FK), а не текст названия ресурса (3НФ). Роль пользователя и статус брони вынесены в справочники `roles` и `booking_statuses` и связаны FK. Назначение (`assignee_user_id`) отделено от статуса.
 
 Черновик REST: `GET /api/bookings`, `GET /api/bookings/{id}`, `POST /api/bookings`, `PATCH /api/bookings/{id}/assignee`, `PATCH /api/bookings/{id}/status`.
 
@@ -49,9 +49,9 @@ ER-модель: `users`, `resources` (справочник), `bookings` (гла
 
 ## 5. База данных
 
-PostgreSQL, учебная БД `course_library`. Таблицы `users`, `resources`, `bookings`; 3НФ за счёт вынесенного справочника ресурсов; `CHECK` на 4 статуса, длины `title`/`description`, роль пользователя; индексы `bookings_status_idx`, `bookings_resource_id_idx`, `bookings_assignee_user_id_idx`. Доступ через EF Core, миграции в Git (`backend/Migrations/`).
+PostgreSQL, учебная БД `course_library`. Таблицы `users`, `resources`, `bookings`, а также справочники `roles` и `booking_statuses`; 3НФ за счёт вынесенных справочников; FK на роли/статусы/ресурсы/пользователей; `CHECK` на длины `title`/`description`; индексы `bookings_status_idx`, `bookings_resource_id_idx`, `bookings_assignee_user_id_idx`. Доступ через EF Core, миграции в Git (`backend/Migrations/`).
 
-Строка подключения хранится в user-secrets (`ConnectionStrings:Default`), в Git отсутствует. После перезапуска API запись сохраняется в БД (рестарт-тест выполнен).
+Строка подключения хранится в user-secrets (`ConnectionStrings:Default`), в Git отсутствует; в репозитории есть `backend/appsettings.Development.example.json` с плейсхолдерами. `db/schema.sql` и `db/seed.sql` синхронизированы с EF (включая `password_hash` и справочники), поэтому базу можно поднять как миграциями, так и SQL-скриптами. После перезапуска API запись сохраняется в БД (рестарт-тест выполнен).
 
 Артефакты: `db/schema.sql`, `db/seed.sql`, `db/queries.sql`, `backend/Migrations/`, отчёты `lab-09.md`, `lab-10.md`.
 

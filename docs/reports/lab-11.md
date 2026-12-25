@@ -12,6 +12,7 @@
 - `BookingService`: библиотекарь меняет статус только назначенной ему брони; читатель может только отменить свою новую бронь; иначе 403/409.
 - Frontend: `api/auth.js`, `Login.vue` сохраняет токен; `bookings.js` добавляет `Authorization: Bearer`; `BookingTable.vue` выводит описание через `{{ }}`.
 - Создана `docs/role-matrix.md`.
+- SQL-скрипты `db/schema.sql` и `db/seed.sql` выровнены с EF: в `users` есть `password_hash`, в seed для всех учебных учёток вставлены hash-значения пароля `Passw0rd!`; роли и статусы берутся из справочников `roles` и `booking_statuses` через FK.
 
 ## 3. Доказательство успеха
 | Что проверяли | Как | Результат |

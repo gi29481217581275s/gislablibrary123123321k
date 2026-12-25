@@ -10,23 +10,59 @@ public class AppDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Resource> Resources => Set<Resource>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<BookingStatus> BookingStatuses => Set<BookingStatus>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // roles
+        modelBuilder.Entity<Role>(e =>
+        {
+            e.ToTable("roles");
+            e.HasKey(x => x.Code);
+            e.Property(x => x.Code).HasColumnName("code").HasMaxLength(20).IsRequired();
+            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
+
+            e.HasData(
+                new Role { Code = "Reader", Name = "Читатель" },
+                new Role { Code = "Librarian", Name = "Библиотекарь" },
+                new Role { Code = "Manager", Name = "Заведующий" }
+            );
+        });
+
+        // booking_statuses
+        modelBuilder.Entity<BookingStatus>(e =>
+        {
+            e.ToTable("booking_statuses");
+            e.HasKey(x => x.Code);
+            e.Property(x => x.Code).HasColumnName("code").HasMaxLength(20).IsRequired();
+            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(100).IsRequired();
+
+            e.HasData(
+                new BookingStatus { Code = "New", Name = "Новая" },
+                new BookingStatus { Code = "InProgress", Name = "В работе" },
+                new BookingStatus { Code = "Closed", Name = "Закрыта" },
+                new BookingStatus { Code = "Cancelled", Name = "Отменена" }
+            );
+        });
+
         // users
         modelBuilder.Entity<User>(e =>
         {
             e.ToTable("users");
-            e.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(500);
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.Login).HasColumnName("login").HasMaxLength(50).IsRequired();
             e.Property(x => x.FullName).HasColumnName("full_name").HasMaxLength(150).IsRequired();
             e.Property(x => x.Role).HasColumnName("role").HasMaxLength(20).IsRequired();
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(500);
             e.HasIndex(x => x.Login).IsUnique();
-            e.ToTable(t => t.HasCheckConstraint(
-                "users_role_check",
-                "\"role\" IN ('Reader', 'Librarian', 'Manager')"));
+
+            e.HasOne<Role>()
+                .WithMany()
+                .HasForeignKey(x => x.Role)
+                .HasPrincipalKey(r => r.Code)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // resources
@@ -74,11 +110,14 @@ public class AppDbContext : DbContext
                 .HasForeignKey(x => x.AssigneeUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            e.HasOne<BookingStatus>()
+                .WithMany()
+                .HasForeignKey(x => x.Status)
+                .HasPrincipalKey(s => s.Code)
+                .OnDelete(DeleteBehavior.Restrict);
+
             e.ToTable(t =>
             {
-                t.HasCheckConstraint(
-                    "bookings_status_check",
-                    "\"status\" IN ('New', 'InProgress', 'Closed', 'Cancelled')");
                 t.HasCheckConstraint(
                     "bookings_title_check",
                     "char_length(title) BETWEEN 5 AND 80");

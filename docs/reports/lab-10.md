@@ -11,6 +11,7 @@
 - `BookingService` переведён с List в памяти на `AppDbContext` (Scoped).
 - Создана и применена миграция `InitialCreate`.
 - Проверен рестарт-тест: запись сохраняется после перезапуска API.
+- Добавлен `backend/appsettings.Development.example.json` с плейсхолдерами (`Password=CHANGE_ME`, `Jwt:Key=CHANGE_ME...`); реальные секреты остаются в user-secrets.
 
 ## 3. Доказательство успеха
 | Что проверяли | Как | Результат |
