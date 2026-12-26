@@ -1,6 +1,13 @@
 <script setup>
 import { reactive } from 'vue'
 
+const STATUS_LABELS = {
+  New: 'Новая',
+  InProgress: 'В работе',
+  Closed: 'Закрыта',
+  Cancelled: 'Отменена'
+}
+
 const props = defineProps({
   items: {
     type: Array,
@@ -47,7 +54,7 @@ function onChangeStatus(itemId, status) {
         <td>{{ item.title }}</td>
         <td>{{ item.resourceId }}</td>
         <td>{{ item.description }}</td>
-        <td>{{ item.status }}</td>
+        <td>{{ STATUS_LABELS[item.status] || item.status }}</td>
         <td>{{ item.assigneeUserId ?? '—' }}</td>
         <td class="actions">
           <!-- Библиотекарь: назначение исполнителя -->
