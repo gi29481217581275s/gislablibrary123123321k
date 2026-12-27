@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Library Bookings API (актуализировано под JWT)",
+    "name": "Library Bookings API (JWT)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -8,13 +8,12 @@
     { "key": "readerToken", "value": "" },
     { "key": "librarianToken", "value": "" },
     { "key": "librarian2Token", "value": "" },
-    { "key": "librarian2Id", "value": "" },
+    { "key": "librarian2Id", "value": "3" },
     { "key": "bookingId", "value": "" }
   ],
   "item": [
     {
       "name": "00 login reader1 (200)",
-      "auth": { "type": "noauth" },
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -37,10 +36,12 @@
     },
     {
       "name": "01 POST create booking (201)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{readerToken}}", "type": "string" }] },
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{readerToken}}", "type": "text" }
+        ],
         "url": "{{baseUrl}}/api/bookings",
         "body": {
           "mode": "raw",
@@ -60,10 +61,12 @@
     },
     {
       "name": "02 POST short title (400)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{readerToken}}", "type": "string" }] },
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{readerToken}}", "type": "text" }
+        ],
         "url": "{{baseUrl}}/api/bookings",
         "body": {
           "mode": "raw",
@@ -74,26 +77,43 @@
     },
     {
       "name": "03 GET list (200)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{readerToken}}", "type": "string" }] },
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings" }
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{readerToken}}", "type": "text" }
+        ],
+        "url": "{{baseUrl}}/api/bookings"
+      }
     },
     {
       "name": "04 GET by id (200)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{readerToken}}", "type": "string" }] },
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/{{bookingId}}" }
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{readerToken}}", "type": "text" }
+        ],
+        "url": "{{baseUrl}}/api/bookings/{{bookingId}}"
+      }
     },
     {
       "name": "05 GET missing id (404)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{readerToken}}", "type": "string" }] },
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/999999" },
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{readerToken}}", "type": "text" }
+        ],
+        "url": "{{baseUrl}}/api/bookings/999999"
+      },
       "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status 404', () => pm.response.to.have.status(404));"] } }]
     },
     {
       "name": "06 PATCH status as reader (409)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{readerToken}}", "type": "string" }] },
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{readerToken}}", "type": "text" }
+        ],
         "url": "{{baseUrl}}/api/bookings/{{bookingId}}/status",
         "body": { "mode": "raw", "raw": "{\n  \"status\": \"InProgress\"\n}" }
       },
@@ -101,7 +121,6 @@
     },
     {
       "name": "07 login librarian1 (200)",
-      "auth": { "type": "noauth" },
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -121,7 +140,6 @@
     },
     {
       "name": "08 login librarian2 (200)",
-      "auth": { "type": "noauth" },
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -135,17 +153,19 @@
             "pm.test('Status 200', () => pm.response.to.have.status(200));",
             "const json = pm.response.json();",
             "pm.collectionVariables.set('librarian2Token', json.token);",
-            "pm.collectionVariables.set('librarian2Id', json.user.id);"
+            "pm.collectionVariables.set('librarian2Id', String(json.user.id));"
           ]
         }
       }]
     },
     {
       "name": "09 PATCH assignee (200)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{librarianToken}}", "type": "string" }] },
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{librarianToken}}", "type": "text" }
+        ],
         "url": "{{baseUrl}}/api/bookings/{{bookingId}}/assignee",
         "body": { "mode": "raw", "raw": "{\n  \"assigneeUserId\": {{librarian2Id}}\n}" }
       },
@@ -153,10 +173,12 @@
     },
     {
       "name": "10 PATCH status InProgress by librarian2 (200)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{librarian2Token}}", "type": "string" }] },
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{librarian2Token}}", "type": "text" }
+        ],
         "url": "{{baseUrl}}/api/bookings/{{bookingId}}/status",
         "body": { "mode": "raw", "raw": "{\n  \"status\": \"InProgress\"\n}" }
       },
@@ -164,10 +186,12 @@
     },
     {
       "name": "11 PATCH invalid status Done (400)",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{librarian2Token}}", "type": "string" }] },
       "request": {
         "method": "PATCH",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{librarian2Token}}", "type": "text" }
+        ],
         "url": "{{baseUrl}}/api/bookings/{{bookingId}}/status",
         "body": { "mode": "raw", "raw": "{\n  \"status\": \"Done\"\n}" }
       },
@@ -175,7 +199,6 @@
     },
     {
       "name": "12 POST without auth (401)",
-      "auth": { "type": "noauth" },
       "request": {
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],

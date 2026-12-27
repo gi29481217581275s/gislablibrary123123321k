@@ -2,7 +2,7 @@ import { mockGetBookings, mockCreateBooking } from './mockBookings.js'
 import { getToken } from './auth.js'
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 function makeHttpError(status, message) {
   const err = new Error(message || `HTTP ${status}`)

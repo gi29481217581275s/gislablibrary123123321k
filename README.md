@@ -24,10 +24,25 @@
 * [Предзащита и дефекты](docs/predefense-check.md)
 * [Пояснительная записка](docs/kursovaya-zapiska.md)
 
-## Запуск клиента (Vue)
+## Запуск frontend
+
+Создайте локальный `.env` на основе примера (в Git он не попадает):
 
 ```bash
 cd frontend
+cp .env.example .env
+```
+
+В `frontend/.env` должно быть:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000
+VITE_USE_MOCK=false
+```
+
+Затем:
+
+```bash
 npm install
 npm run dev
 ```
